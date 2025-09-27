@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS service_config (
+  id SERIAL PRIMARY KEY,
+  key TEXT NOT NULL UNIQUE,
+  value TEXT NOT NULL
+);

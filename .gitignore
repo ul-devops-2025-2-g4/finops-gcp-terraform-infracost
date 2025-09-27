@@ -1,5 +1,11 @@
-.terraform/
-.terraform.lock.hcl
-.venv/
+# Node
+node_modules/
+npm-debug.log*
+dist/
+coverage/
+
+# Docker
+*.tar
+
+# Config local
 .env
-.DS_Store

@@ -1,0 +1,36 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: izipay
+    ports: ["5432:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 5s, timeout: 3s, retries: 20 }
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  flyway:
+    image: flyway/flyway:10
+    depends_on: [db]
+    command: -url=jdbc:postgresql://db:5432/izipay -user=postgres -password=postgres -connectRetries=30 migrate
+    volumes:
+      - ../../db/migrations:/flyway/sql
+
+  app:
+    build: ../../app
+    environment:
+      PORT: 3000
+      APP_NAME: izipay-finops-app
+      COST_CENTER: CC-0001
+      ENVIRONMENT: dev
+    depends_on:
+      db:
+        condition: service_healthy
+      flyway:
+        condition: service_started
+    ports: ["3000:3000"]
+
+volumes:
+  dbdata:
