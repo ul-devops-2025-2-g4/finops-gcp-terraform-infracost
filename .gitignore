@@ -1,0 +1,5 @@
+.terraform/
+.terraform.lock.hcl
+.venv/
+.env
+.DS_Store
