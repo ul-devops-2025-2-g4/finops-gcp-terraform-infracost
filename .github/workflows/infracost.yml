@@ -11,7 +11,7 @@ jobs:
   infracost:
     name: Run Infracost
     runs-on: ubuntu-latest
-
+    
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -26,11 +26,7 @@ jobs:
         with:
           terraform_version: 1.5.0
 
-      - name: Setup Infracost
-        uses: infracost/actions/setup@v3
-        with:
-          api-key: ${{ secrets.INFRACOST_API_KEY }}
-
+      # Este paso sigue siendo útil para decirle a Infracost qué carpetas analizar.
       - name: Generate Infracost config file
         run: |
           echo "version: 0.1
@@ -38,11 +34,17 @@ jobs:
             - path: infra/terraformGCE
             - path: infra/terraformCloudRun" > infracost.yml
 
-      - name: Run Infracost
-        run: infracost diff --config-file=infracost.yml --format=json --out-file=/tmp/infracost.json
-
-      - name: Post Infracost comment
-        uses: infracost/actions/comment@v3
+      # ✅ Este es el paso corregido y unificado de Infracost.
+      # Se encarga de la configuración, el análisis y el comentario automáticamente.
+      - name: Run Infracost and comment
+        uses: infracost/infracost-action@v2
         with:
-          path: /tmp/infracost.json
+          # La ruta al archivo de configuración que creamos arriba.
+          config_file: infracost.yml
+          
+          # Tu clave de API de Infracost.
+          api_key: ${{ secrets.INFRACOST_API_KEY }}
+          
+          # El comportamiento del comentario: "update" edita el mismo comentario 
+          # en el PR en lugar de crear uno nuevo con cada commit.
           behavior: update
