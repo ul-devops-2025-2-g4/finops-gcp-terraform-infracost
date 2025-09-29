@@ -47,7 +47,7 @@ resource "google_compute_firewall" "allow_http" {
 resource "google_compute_instance" "vm_container" {
   project      = "finops-473523"
   name         = "vm-app-gce"
-  machine_type = "n1-standard-1"
+  machine_type = "e2-small"
   zone         = "us-central1-a"
   tags         = ["http-server"]
 
