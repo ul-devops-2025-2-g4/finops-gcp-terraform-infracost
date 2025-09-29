@@ -26,13 +26,11 @@ jobs:
         with:
           terraform_version: 1.5.0
 
-      # Correctly references the 'setup' action
       - name: Setup Infracost
         uses: infracost/actions/setup@v3
         with:
           api-key: ${{ secrets.INFRACOST_API_KEY }}
 
-      # Generates the config file for your two Terraform projects
       - name: Generate Infracost config file
         run: |
           echo "version: 0.1
@@ -40,11 +38,9 @@ jobs:
             - path: infra/terraformGCE
             - path: infra/terraformCloudRun" > infracost.yml
 
-      # Runs the cost analysis
       - name: Run Infracost
         run: infracost diff --config-file=infracost.yml --format=json --out-file=/tmp/infracost.json
 
-      # Correctly references the 'comment' action that was failing
       - name: Post Infracost comment
         uses: infracost/actions/comment@v3
         with:
