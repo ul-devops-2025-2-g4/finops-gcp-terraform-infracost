@@ -1,0 +1,52 @@
+name: Infracost Cost Estimate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # Permiso para que Infracost pueda comentar en el PR
+
+jobs:
+  infracost:
+    name: Run Infracost
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: '${{ secrets.GCP_SA_KEY }}'
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.0
+
+      - name: Setup Infracost
+        uses: infracost/actions/setup@v3
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+
+      # Genera un archivo de configuración para que Infracost encuentre tus dos proyectos
+      - name: Generate Infracost config file
+        run: |
+          infracost configure --path . --output infracost.yml
+          echo "version: 0.1
+          projects:
+            - path: infra/terraformGCE
+            - path: infra/terraformCloudRun" > infracost.yml
+
+      # Ejecuta el análisis de costos y guarda el resultado
+      - name: Run Infracost
+        run: infracost diff --config-file=infracost.yml --format=json --out-file=/tmp/infracost.json
+
+      # Publica el resultado como un comentario en el Pull Request
+      - name: Post Infracost comment
+        uses: infracost/actions/comment@v3
+        with:
+          path: /tmp/infracost.json
+          behavior: update # Actualiza el comentario existente en lugar de crear uno nuevo
