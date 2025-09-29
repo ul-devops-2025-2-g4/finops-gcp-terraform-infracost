@@ -1,0 +1,58 @@
+# .github/workflows/deploy-gce.yml
+
+name: 'Deploy GCE with Terraform'
+
+# Disparadores: Se ejecuta cuando haces push a la rama 'main' o manualmente desde la UI de Actions
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Permisos necesarios para que la acción se autentique con GCP y actualice el estado
+permissions:
+  contents: 'read'
+  id-token: 'write'
+
+jobs:
+  terraform-deploy:
+    name: 'Terraform Plan & Apply'
+    runs-on: ubuntu-latest
+    
+    # Define un entorno de despliegue. Esto nos permite agregar una regla de protección
+    # para que el 'apply' requiera aprobación manual. ¡Muy importante para seguridad!
+    environment: production 
+
+    steps:
+      # 1. Descarga el código de tu repositorio
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Se autentica con Google Cloud usando la llave de la cuenta de servicio (SA)
+      # que guardaste en los secretos de GitHub. ¡Aquí es donde pruebas tu GCP_SA_KEY!
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: 'google-github-actions/auth@v2'
+        with:
+          credentials_json: '${{ secrets.GCP_SA_KEY }}'
+
+      # 3. Instala la versión de Terraform que necesitas
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.0 # Puedes ajustar esta versión
+
+      # 4. Ejecuta 'terraform init' para inicializar los proveedores
+      # Le indicamos que el directorio de trabajo es 'infra/terraformGCE'
+      - name: Terraform Init
+        run: terraform -chdir=infra/terraformGCE init
+
+      # 5. Ejecuta 'terraform plan' para ver los cambios que se aplicarán
+      # El plan se guarda en un archivo 'tfplan' para usarlo en el siguiente paso.
+      - name: Terraform Plan
+        run: terraform -chdir=infra/terraformGCE plan -out=tfplan
+
+      # 6. Ejecuta 'terraform apply' usando el plan guardado
+      # Este paso SÓLO se ejecutará después de que apruebes el despliegue en la UI de GitHub.
+      - name: Terraform Apply
+        run: terraform -chdir=infra/terraformGCE apply -auto-approve tfplan
