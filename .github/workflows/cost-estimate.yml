@@ -1,4 +1,4 @@
-# .github/workflows/cost-estimate.yml v.01
+# .github/workflows/cost-estimate.yml
 
 name: 'Terraform Plan & Infracost Cost Estimation'
 
