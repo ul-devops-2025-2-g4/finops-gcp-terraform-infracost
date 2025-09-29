@@ -26,6 +26,10 @@ jobs:
         with:
           credentials_json: '${{ secrets.GCP_SA_KEY }}'
       
+      # 👇 PASO AÑADIDO: Instala la herramienta de línea de comandos de Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
       - name: Setup Infracost
         uses: infracost/actions/setup@v3
         with:
@@ -34,7 +38,6 @@ jobs:
       - name: Generate Infracost baseline
         run: |
           git checkout origin/${{ github.base_ref }}
-          # CORRECCIÓN: Se añade 'terraform init' explícito para asegurar el contexto correcto
           terraform -chdir=./infra/terraformGCE init
           infracost breakdown \
             --path=./infra/terraformGCE \
@@ -44,7 +47,6 @@ jobs:
       - name: Generate Infracost diff
         run: |
           git checkout ${{ github.head_ref }}
-          # CORRECCIÓN: Se añade 'terraform init' explícito para asegurar el contexto correcto
           terraform -chdir=./infra/terraformGCE init
           infracost diff \
             --path=./infra/terraformGCE \
@@ -62,6 +64,5 @@ jobs:
             --behavior=update
             
       - name: Show cost breakdown in logs
-        # CORRECCIÓN: Se usa el comando 'infracost output' para leer el archivo JSON
         run: |
           infracost output --path=/tmp/infracost.json --format=table
