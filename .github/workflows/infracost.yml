@@ -1,50 +1,14 @@
-name: Infracost Cost Estimate
+# .github/workflows/test-action.yml
+name: Test GitHub Action
 
-on:
-  pull_request:
-
-permissions:
-  contents: read
-  pull-requests: write
+# Se ejecuta en cualquier push a cualquier rama
+on: [push]
 
 jobs:
-  infracost:
-    name: Run Infracost
+  build:
+    # Se ejecuta en una máquina virtual de Ubuntu
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: '${{ secrets.GCP_SA_KEY }}'
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.5.0
-
-      # Este paso sigue siendo útil para decirle a Infracost qué carpetas analizar.
-      - name: Generate Infracost config file
-        run: |
-          echo "version: 0.1
-          projects:
-            - path: infra/terraformGCE
-            - path: infra/terraformCloudRun" > infracost.yml
-
-      # ✅ Este es el paso corregido y unificado de Infracost.
-      # Se encarga de la configuración, el análisis y el comentario automáticamente.
-      - name: Run Infracost and comment
-        uses: infracost/infracost-action@v2
-        with:
-          # La ruta al archivo de configuración que creamos arriba.
-          config_file: infracost.yml
-          
-          # Tu clave de API de Infracost.
-          api_key: ${{ secrets.INFRACOST_API_KEY }}
-          
-          # El comportamiento del comentario: "update" edita el mismo comentario 
-          # en el PR en lugar de crear uno nuevo con cada commit.
-          behavior: update
+      # Paso 1: Imprime un mensaje en la consola
+      - name: Print a message
+        run: echo "¡Felicidades! ¡Tu primera GitHub Action está funcionando correctamente!"
