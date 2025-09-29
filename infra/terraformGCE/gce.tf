@@ -56,8 +56,8 @@ resource "google_compute_instance" "vm_container" {
 boot_disk {
   initialize_params {
     image = "debian-cloud/debian-11"
--   size  = 50 # Tamaño original
-+   size  = 60 # Nuevo tamaño para la prueba
+    size  = 50 # Tamaño original
+    size  = 60 # Nuevo tamaño para la prueba
     type  = "pd-ssd"
   }
 }
