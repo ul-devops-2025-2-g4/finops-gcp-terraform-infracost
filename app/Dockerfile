@@ -1,29 +1,29 @@
-# Etapa 1: Usar una imagen base de Node.js para construir la aplicación
-# Usamos una versión específica para asegurar la consistencia.
+# Etapa de construcción: fijamos Node.js 18-alpine para builds reproducibles y menor superficie de ataque
 FROM node:18-alpine AS builder
 
-# Establecer el directorio de trabajo dentro del contenedor
+# Ruta de trabajo dentro del contenedor para evitar paths absolutos en los siguientes comandos
 WORKDIR /usr/src/app
 
-# Copiar los archivos de definición de dependencias
+# Instalamos solo las dependencias declaradas para aprovechar la caché de capas en cambios de código
 COPY package*.json ./
 
-# Instalar las dependencias de producción
+# Instalación de dependencias de runtime exclusivamente; excluye devDependencies en la imagen final
 RUN npm install --only=production
 
-# Copiar el resto del código fuente de la aplicación
+# Incorporamos el resto del código fuente; se hace después para maximizar cache hits del paso anterior
 COPY . .
 
-# Etapa 2: Crear la imagen final, más ligera
+# Etapa de runtime: imagen ligera basada en Alpine para reducir tamaño y tiempos de despliegue
 FROM node:18-alpine
 
+# Estándar de trabajo consistente con la etapa de build
 WORKDIR /usr/src/app
 
-# Copiar las dependencias instaladas y el código desde la etapa 'builder'
+# Traemos artefactos resueltos (node_modules + código) desde la etapa 'builder' para un runtime mínimo
 COPY --from=builder /usr/src/app .
 
-# Exponer el puerto en el que la aplicación se ejecuta
+# Declaración del puerto que atenderá la aplicación dentro del contenedor
 EXPOSE 3000
 
-# Comando para iniciar la aplicación cuando el contenedor se inicie
+# Proceso por defecto: arranque explícito del servidor Node sin shell intermedio
 CMD [ "node", "src/server.js" ]
