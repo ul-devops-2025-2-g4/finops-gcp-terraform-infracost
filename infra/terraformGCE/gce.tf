@@ -61,6 +61,7 @@ boot_disk {
 }
 
 
+
   # Interfaz de red conectada a la VPC anterior y con IP pública efímera para acceso externo.
   network_interface {
     network = google_compute_network.vpc_network.id
