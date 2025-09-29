@@ -52,7 +52,8 @@ resource "google_compute_instance" "vm_container" {
   tags         = ["http-server"]
 
   # Disco de arranque con imagen estable de Debian desde catálogo público de Google.
-boot_disk {
+
+ boot_disk {
   initialize_params {
     image = "debian-cloud/debian-11"
     size  = 50 # Aumenta el tamaño a 50GB
