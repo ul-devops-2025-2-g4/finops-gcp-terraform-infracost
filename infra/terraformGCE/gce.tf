@@ -53,11 +53,12 @@ resource "google_compute_instance" "vm_container" {
 
   # Disco de arranque con imagen estable de Debian desde catálogo público de Google.
 
- boot_disk {
+boot_disk {
   initialize_params {
     image = "debian-cloud/debian-11"
-    size  = 50 # Aumenta el tamaño a 50GB
-    type  = "pd-ssd" # Cambia a un disco de estado sólido (SSD)
+-   size  = 50 # Tamaño original
++   size  = 60 # Nuevo tamaño para la prueba
+    type  = "pd-ssd"
   }
 }
 
