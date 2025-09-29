@@ -4,7 +4,7 @@ name: Infracost
 on:
   pull_request:
     branches:
-      - main  # O la rama principal que uses
+      - main
 
 jobs:
   infracost:
@@ -12,30 +12,25 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write # Permiso para escribir comentarios en el PR
+      pull-requests: write
 
     steps:
-      # 1. Revisa el código de tu repositorio
       - name: Check out base branch
         uses: actions/checkout@v4
 
-      # 2. Instala Terraform (es una buena práctica definir la versión)
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.5.0 # Puedes usar la versión que prefieras
+          terraform_version: 1.5.0
 
-      # 3. Ejecuta la acción de Infracost
+      # 👇 LA CORRECCIÓN CLAVE ESTÁ AQUÍ 👇
       - name: Run Infracost
-        # ¡Esta es la línea clave corregida! Se añade la versión con @
-        uses: infracost/infracost-action@v0.10.33
+        # Se agrega "@v0.10.33" para especificar la versión de la acción
+        uses: infracost/infracost-action@v0.10.33 
         with:
-          # Le decimos a Infracost que use nuestro archivo de configuración
+          # Usamos el archivo de configuración para analizar ambas carpetas
           path: infracost.yml
-          # Comportamiento: actualiza el comentario del PR en cada commit
           behavior: update
         env:
-          # El token de GitHub se pasa automáticamente
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Debes agregar tu API key de Infracost en los secretos del repositorio
           INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
