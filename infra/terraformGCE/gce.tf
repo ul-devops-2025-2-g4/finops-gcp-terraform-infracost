@@ -47,7 +47,7 @@ resource "google_compute_firewall" "allow_http" {
 resource "google_compute_instance" "vm_container" {
   project      = "finops-473523"
   name         = "vm-app-gce"
-  machine_type = "e2-micro"
+  machine_type = "e2-standard-2"
   zone         = "us-central1-a"
   tags         = ["http-server"]
 
@@ -57,6 +57,7 @@ boot_disk {
   initialize_params {
     image = "debian-cloud/debian-11"
     size  = 40 # O el tamaño que desees, pero solo una línea
+    type  = "pd-balanced"
   }
 }
 
