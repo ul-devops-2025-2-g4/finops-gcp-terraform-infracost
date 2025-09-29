@@ -1,14 +1,41 @@
-# .github/workflows/test-action.yml
-name: Test GitHub Action
+# .github/workflows/infracost.yml
+name: Infracost
 
-# Se ejecuta en cualquier push a cualquier rama
-on: [push]
+on:
+  pull_request:
+    branches:
+      - main  # O la rama principal que uses
 
 jobs:
-  build:
-    # Se ejecuta en una máquina virtual de Ubuntu
+  infracost:
+    name: Run Infracost
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # Permiso para escribir comentarios en el PR
+
     steps:
-      # Paso 1: Imprime un mensaje en la consola
-      - name: Print a message
-        run: echo "¡Felicidades! ¡Tu primera GitHub Action está funcionando correctamente!"
+      # 1. Revisa el código de tu repositorio
+      - name: Check out base branch
+        uses: actions/checkout@v4
+
+      # 2. Instala Terraform (es una buena práctica definir la versión)
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.0 # Puedes usar la versión que prefieras
+
+      # 3. Ejecuta la acción de Infracost
+      - name: Run Infracost
+        # ¡Esta es la línea clave corregida! Se añade la versión con @
+        uses: infracost/infracost-action@v0.10.33
+        with:
+          # Le decimos a Infracost que use nuestro archivo de configuración
+          path: infracost.yml
+          # Comportamiento: actualiza el comentario del PR en cada commit
+          behavior: update
+        env:
+          # El token de GitHub se pasa automáticamente
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Debes agregar tu API key de Infracost en los secretos del repositorio
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
