@@ -26,13 +26,13 @@ jobs:
         with:
           terraform_version: 1.5.0
 
-      # Paso 1: Instala la acción de Infracost
+      # Correctly references the 'setup' action
       - name: Setup Infracost
         uses: infracost/actions/setup@v3
         with:
           api-key: ${{ secrets.INFRACOST_API_KEY }}
 
-      # Genera el archivo de configuración para tus proyectos de Terraform
+      # Generates the config file for your two Terraform projects
       - name: Generate Infracost config file
         run: |
           echo "version: 0.1
@@ -40,11 +40,11 @@ jobs:
             - path: infra/terraformGCE
             - path: infra/terraformCloudRun" > infracost.yml
 
-      # Ejecuta el análisis de Infracost
+      # Runs the cost analysis
       - name: Run Infracost
         run: infracost diff --config-file=infracost.yml --format=json --out-file=/tmp/infracost.json
 
-      # Paso 2: Publica el comentario (la acción que estaba fallando)
+      # Correctly references the 'comment' action that was failing
       - name: Post Infracost comment
         uses: infracost/actions/comment@v3
         with:
