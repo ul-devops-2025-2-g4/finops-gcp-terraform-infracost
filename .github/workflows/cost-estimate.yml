@@ -3,7 +3,7 @@ name: Infracost Cost Estimation (Advanced)
 on:
   pull_request:
     branches:
-      - main # Se activa en PRs hacia la rama principal
+      - main
 
 permissions:
   contents: read
@@ -16,44 +16,44 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      # 1. Checkout del código de la rama del PR con el historial completo
       - name: Checkout PR code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Necesario para poder hacer checkout de la rama base
+          fetch-depth: 0
 
-      # 2. Autenticación con Google Cloud (necesaria para que Terraform funcione)
       - name: Authenticate to Google Cloud
         uses: 'google-github-actions/auth@v2'
         with:
           credentials_json: '${{ secrets.GCP_SA_KEY }}'
       
-      # 3. Instala la herramienta de línea de comandos de Infracost
+      # 👇 PASO AÑADIDO: Instala la herramienta de línea de comandos de Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
       - name: Setup Infracost
         uses: infracost/actions/setup@v3
         with:
           api-key: ${{ secrets.INFRACOST_API_KEY }}
 
-      # 4. Genera el "baseline" desde la rama base (main)
       - name: Generate Infracost baseline
         run: |
           git checkout origin/${{ github.base_ref }}
+          terraform -chdir=./infra/terraformGCE init
           infracost breakdown \
             --path=./infra/terraformGCE \
             --format=json \
             --out-file=/tmp/infracost-baseline.json
 
-      # 5. Genera la diferencia de costos comparando con la rama del PR
       - name: Generate Infracost diff
         run: |
           git checkout ${{ github.head_ref }}
+          terraform -chdir=./infra/terraformGCE init
           infracost diff \
             --path=./infra/terraformGCE \
             --compare-to=/tmp/infracost-baseline.json \
             --format=json \
             --out-file=/tmp/infracost.json
       
-      # 6. Publica el comentario con la diferencia de costos en el Pull Request
       - name: Post Infracost comment
         run: |
           infracost comment github \
@@ -63,7 +63,6 @@ jobs:
             --github-token=${{ secrets.GITHUB_TOKEN }} \
             --behavior=update
             
-      # (Opcional) Muestra el desglose de costos en los logs de la acción
       - name: Show cost breakdown in logs
         run: |
-          infracost breakdown --path=/tmp/infracost.json
+          infracost output --path=/tmp/infracost.json --format=table
