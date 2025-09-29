@@ -1,0 +1,9 @@
+# infracost.yml
+version: 0.1
+
+projects:
+  - path: infra/terraformGCE
+    name: gce_instance
+
+  - path: infra/terraformCloudRun
+    name: cloud_run_service
