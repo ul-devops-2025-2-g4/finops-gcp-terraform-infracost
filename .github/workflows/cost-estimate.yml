@@ -37,24 +37,22 @@ jobs:
       - name: Generate Infracost baseline
         run: |
           git checkout origin/${{ github.base_ref }}
-          # Inicializamos ambos proyectos de Terraform
           terraform -chdir=./infra/terraformGCE init
           terraform -chdir=./infra/terraformCloudRun init
-          # CAMBIO: Usamos --config-file en lugar de --path para analizar ambos proyectos
           infracost breakdown \
             --config-file=infracost.yml \
+            --usage-file=infracost-usage.yml \
             --format=json \
             --out-file=/tmp/infracost-baseline.json
 
       - name: Generate Infracost diff
         run: |
           git checkout ${{ github.head_ref }}
-          # Inicializamos ambos proyectos de Terraform
           terraform -chdir=./infra/terraformGCE init
           terraform -chdir=./infra/terraformCloudRun init
-          # CAMBIO: Usamos --config-file en lugar de --path para analizar ambos proyectos
           infracost diff \
             --config-file=infracost.yml \
+            --usage-file=infracost-usage.yml \
             --compare-to=/tmp/infracost-baseline.json \
             --format=json \
             --out-file=/tmp/infracost.json

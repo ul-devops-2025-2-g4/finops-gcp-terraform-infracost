@@ -1,0 +1,25 @@
+# infracost-usage.yml
+version: 0.1
+
+resource_usage:
+  # Apunta a nuestro recurso de Cloud Run definido en el archivo .tf
+  # La dirección es: <tipo_de_recurso>.<nombre_del_recurso>
+  google_cloud_run_v2_service.app_service:
+    # Aquí definimos el uso estimado que simulará el "millón de usuarios".
+
+    # Peticiones mensuales: El factor de costo más importante.
+    monthly_requests: 1000000 # 1 millón de peticiones al mes.
+
+    # Para simular lo de tu captura (15.2M de peticiones), usarías:
+    # monthly_requests: 15200000
+
+    # Duración de cada petición en milisegundos.
+    # Esto determina cuánto tiempo la CPU y la memoria están activas.
+    request_duration_ms: 300 # Asumimos 300ms, un valor común para una petición web.
+
+    # Memoria asignada por cada instancia del contenedor.
+    # Lo alineamos con los límites que definiremos en Terraform.
+    memory_gb: 0.5 # 512MiB = 0.5GiB
+
+    # vCPUs asignadas por cada instancia del contenedor.
+    vcpu: 1
