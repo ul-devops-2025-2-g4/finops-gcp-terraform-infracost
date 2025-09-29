@@ -52,6 +52,7 @@ resource "google_compute_instance" "vm_container" {
   tags         = ["http-server"]
 
   # Disco de arranque con imagen estable de Debian desde catálogo público de Google.
+
  boot_disk {
   initialize_params {
     image = "debian-cloud/debian-11"
@@ -59,6 +60,7 @@ resource "google_compute_instance" "vm_container" {
     type  = "pd-ssd" # Cambia a un disco de estado sólido (SSD)
   }
 }
+
 
 
   # Interfaz de red conectada a la VPC anterior y con IP pública efímera para acceso externo.
