@@ -3,7 +3,6 @@ version: 0.1
 
 resource_usage:
   # Apunta a nuestro recurso de Cloud Run definido en el archivo .tf
-  # La dirección es: <tipo_de_recurso>.<nombre_del_recurso>
   google_cloud_run_v2_service.app_service:
     # Aquí definimos el uso estimado que simulará el "millón de usuarios".
 
@@ -23,3 +22,5 @@ resource_usage:
 
     # vCPUs asignadas por cada instancia del contenedor.
     vcpu: 1
+
+
