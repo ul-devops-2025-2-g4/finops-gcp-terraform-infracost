@@ -54,8 +54,8 @@ resource "google_compute_instance" "vm_container" {
   boot_disk {
     initialize_params {
       image = "debian-cloud/debian-11"
-      size  = 40
-      type  = "pd-balanced"
+      size  = 80
+      type  = "pd-ssd"
     }
   }
 
