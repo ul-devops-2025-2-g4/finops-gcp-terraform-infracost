@@ -1,40 +1,41 @@
-# Proveedor de Google Cloud: fija proyecto y región por defecto para la creación de recursos.
+# Define variables locales para reutilizar valores y evitar errores.
+locals {
+  project_id = "finopsdemo-474122"
+  image_name = "us-central1-docker.pkg.dev/${local.project_id}/finops-repo/hello-finops:1.0"
+}
+
+# Proveedor de Google Cloud.
 provider "google" {
-  project = "finops-473523"
+  project = local.project_id
   region  = "us-central1"
 }
 
-# Habilitación explícita de la API de Cloud Run v2; se conserva activa al destruir el stack.
+# Habilitación de la API de Cloud Run.
 resource "google_project_service" "cloudrun_api" {
-  project            = "finops-473523"
+  project            = local.project_id
   service            = "run.googleapis.com"
   disable_on_destroy = false
 }
 
-# Servicio de Cloud Run (2ª generación) que orquesta la ejecución del contenedor en us-central1.
+# Servicio de Cloud Run que despliega el contenedor.
 resource "google_cloud_run_v2_service" "app_service" {
-  project  = "finops-473523"
+  project  = local.project_id
   name     = "servicio-app-cloudrun"
   location = "us-central1"
 
-  # Especificación del contenedor a ejecutar en la plataforma gestionada.
   template {
     containers {
-      # Imagen en Artifact Registry con ruta completa: región/proyecto/repositorio/imagen:tag.
-      image = "us-central1-docker.pkg.dev/finops-473523/finops-repo/finops-app:latest"
-      
+      image = local.image_name
       ports {
-        # Puerto interno que expone la aplicación dentro del contenedor (Cloud Run enrutará hacia él).
         container_port = 8080
       }
     }
   }
   
-  # Orden de provisión: asegura que la API esté habilitada antes de crear el servicio.
   depends_on = [google_project_service.cloudrun_api]
 }
 
-# Política IAM: concede invocación pública (allUsers). Úsese con criterio; en producción considerar autenticación.
+# Política IAM para permitir invocación pública.
 resource "google_cloud_run_service_iam_member" "allow_public" {
   project  = google_cloud_run_v2_service.app_service.project
   location = google_cloud_run_v2_service.app_service.location
@@ -43,7 +44,7 @@ resource "google_cloud_run_service_iam_member" "allow_public" {
   member   = "allUsers"
 }
 
-# Salida operativa: URL del servicio desplegado para validaciones y consumo por otros módulos/pipelines.
+# Salida con la URL del servicio desplegado.
 output "cloud_run_url" {
   description = "URL del servicio desplegado en Cloud Run"
   value       = google_cloud_run_v2_service.app_service.uri
