@@ -1,9 +1,7 @@
 # infracost.yml
 version: 0.1
 
+# Lista de todos los proyectos de Terraform que Infracost debe analizar.
 projects:
   - path: infra/terraformGCE
-    name: gce_instance
-
   - path: infra/terraformCloudRun
-    name: cloud_run_service
