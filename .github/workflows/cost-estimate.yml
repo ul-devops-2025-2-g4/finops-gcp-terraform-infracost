@@ -26,7 +26,6 @@ jobs:
         with:
           credentials_json: '${{ secrets.GCP_SA_KEY }}'
       
-      # 👇 PASO AÑADIDO: Instala la herramienta de línea de comandos de Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
@@ -38,18 +37,24 @@ jobs:
       - name: Generate Infracost baseline
         run: |
           git checkout origin/${{ github.base_ref }}
+          # Inicializamos ambos proyectos de Terraform
           terraform -chdir=./infra/terraformGCE init
+          terraform -chdir=./infra/terraformCloudRun init
+          # CAMBIO: Usamos --config-file en lugar de --path para analizar ambos proyectos
           infracost breakdown \
-            --path=./infra/terraformGCE \
+            --config-file=infracost.yml \
             --format=json \
             --out-file=/tmp/infracost-baseline.json
 
       - name: Generate Infracost diff
         run: |
           git checkout ${{ github.head_ref }}
+          # Inicializamos ambos proyectos de Terraform
           terraform -chdir=./infra/terraformGCE init
+          terraform -chdir=./infra/terraformCloudRun init
+          # CAMBIO: Usamos --config-file en lugar de --path para analizar ambos proyectos
           infracost diff \
-            --path=./infra/terraformGCE \
+            --config-file=infracost.yml \
             --compare-to=/tmp/infracost-baseline.json \
             --format=json \
             --out-file=/tmp/infracost.json
