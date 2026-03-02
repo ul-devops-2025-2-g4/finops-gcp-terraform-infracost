@@ -56,7 +56,7 @@ resource "google_compute_instance" "vm_container" {
 boot_disk {
   initialize_params {
     image = "debian-cloud/debian-11"
-    size  = 50 # O el tamaño que desees, pero solo una línea
+    size  = 40 # O el tamaño que desees, pero solo una línea
   }
 }
 
